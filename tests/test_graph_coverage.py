@@ -153,4 +153,94 @@ def test_illegal_cancel_expired_booking(service, store, clock):
  
     assert store.get_booking(booking.id).status == BookingStatus.EXPIRED
     assert store.get_seat("flt-100-1A").status == SeatStatus.AVAILABLE
- 
+
+
+# ---------------------------------------------------------------------------
+# Seat lifecycle graph: edge-pair coverage.
+# Each test hands the same seat from one passenger to another.
+# ---------------------------------------------------------------------------
+
+#held -> available(payment failed) -> available -> head
+def test_S4_S1_failed_payment_then_another_passenger_holds(service, store):
+    ada = service.hold_seat("flt-100", "flt-100-1A", "Ada", "ada@example.com") #both booking id and status stored in ada
+    with pytest.raises(PaymentFailedError):
+        service.confirm_booking(ada.id, "fail")            # S4: seat freed
+
+    bob = service.hold_seat("flt-100", "flt-100-1A", "Bob", "bob@example.com")  # S1
+
+    seat = store.get_seat("flt-100-1A") #If seat wasn't freed properly, this line would raise SeatUnavailable
+    assert bob.status == BookingStatus.HELD
+    assert seat.status == SeatStatus.HELD
+    assert seat.booking_id == bob.id                       # the seat belongs to Bob now
+
+    paid = service.confirm_booking(bob.id, "ok")            # S2: Bob pays
+    assert paid.status == BookingStatus.CONFIRMED
+    assert store.get_seat("flt-100-1A").booking_id == bob.id
+
+
+
+# HELD -> available (cancelled) -> available -> held
+def test_S3_S1_cancelled_hold_then_another_passenger_holds(service, store):
+    ada = service.hold_seat("flt-100", "flt-100-1A", "Ada", "ada@example.com")
+    service.cancel_booking(ada.id)                          # S3: cancelled seat freed
+
+    bob = service.hold_seat("flt-100", "flt-100-1A", "Bob", "bob@example.com")  # S1
+
+    seat = store.get_seat("flt-100-1A")
+    assert bob.status == BookingStatus.HELD
+    assert seat.status == SeatStatus.HELD
+    assert seat.booking_id == bob.id
+
+    paid = service.confirm_booking(bob.id, "ok")            # S2: Bob pays
+    assert paid.status == BookingStatus.CONFIRMED
+    assert store.get_seat("flt-100-1A").booking_id == bob.id
+
+
+#HELD -> available(expired) ->available -> HELD
+def test_S5_S1_expired_hold_then_another_passenger_holds(service, store, clock):
+    ada = service.hold_seat("flt-100", "flt-100-1A", "Ada", "ada@example.com")
+    clock.advance(minutes=15)                               # S5: Ada's hold runs out
+
+    bob = service.hold_seat("flt-100", "flt-100-1A", "Bob", "bob@example.com")  # S1, also triggers the expiry
+
+    seat = store.get_seat("flt-100-1A")
+    assert bob.status == BookingStatus.HELD
+    assert seat.status == SeatStatus.HELD
+    assert seat.booking_id == bob.id
+    assert store.get_booking(ada.id).status == BookingStatus.EXPIRED   # Ada's booking really expired
+
+    paid = service.confirm_booking(bob.id, "ok")            # S2: Bob pays
+    assert paid.status == BookingStatus.CONFIRMED
+    assert store.get_seat("flt-100-1A").booking_id == bob.id
+
+
+#booked -> avaialble (cancel after paying) -> available -> held
+def test_S6_S1_cancelled_after_paying_then_another_passenger_holds(service, store):
+    ada = service.hold_seat("flt-100", "flt-100-1A", "Ada", "ada@example.com") #S6
+    service.confirm_booking(ada.id, "ok")                   # S2: seat booked
+    service.cancel_booking(ada.id)                          # S6: seat freed
+
+    bob = service.hold_seat("flt-100", "flt-100-1A", "Bob", "bob@example.com")
+
+    seat = store.get_seat("flt-100-1A")
+    assert bob.status == BookingStatus.HELD
+    assert seat.status == SeatStatus.HELD
+    assert seat.booking_id == bob.id
+
+    paid = service.confirm_booking(bob.id, "ok")            # S2: Bob pays
+    assert paid.status == BookingStatus.CONFIRMED
+    assert store.get_seat("flt-100-1A").booking_id == bob.id
+
+#extra test to test a different edge scenario
+def test_old_expired_booking_cannot_take_seat_back(service, store, clock):
+    ada = service.hold_seat("flt-100", "flt-100-1A", "Ada", "ada@example.com")
+    clock.advance(minutes=15)                               # Ada's hold runs out
+    bob = service.hold_seat("flt-100", "flt-100-1A", "Bob", "bob@example.com")
+
+    with pytest.raises(HoldExpired):                        # Ada comes back and tries to pay
+        service.confirm_booking(ada.id, "ok")
+
+    seat = store.get_seat("flt-100-1A")
+    assert seat.status == SeatStatus.HELD
+    assert seat.booking_id == bob.id                        # still Bob's seat
+    assert store.get_booking(ada.id).status == BookingStatus.EXPIRED
