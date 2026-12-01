@@ -1,0 +1,12 @@
+# Weak vs strong killing demo
+
+$ python tools/weak_mutation_demo.py
+Example 1: ROR `expires_at > now` -> `expires_at >= now`
+  1 s before deadline  original=True  mutant=True  infected=False
+  at deadline          original=False mutant=True  infected=True
+  -> weakly killed at the deadline; strongly killed by test_hold_is_inactive_at_expiry_boundary
+
+Example 2: `state.aborted = True` -> `state.aborted = False` in save_booking
+  state right after statement: original aborted=True  mutant aborted=False  -> infected=True (weak kill)
+  final output: original raised=DuplicateReservation, rows kept=0; mutant raised=DuplicateReservation, rows kept=0  -> output differs=False (strong kill)
+  -> weakly killed, strongly equivalent: PostgreSQL rolls back the aborted transaction anyway

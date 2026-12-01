@@ -1,0 +1,77 @@
+# Environment (2026-12-01 18:23 UTC)
+
+$ uname -srm
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+
+$ python --version
+Python 3.10.12
+
+$ pip show mutmut pytest pytest-cov coverage psycopg fastapi
+Name: mutmut
+Version: 3.9.0
+Summary: mutation testing for Python 3
+Home-page: 
+Author: Anders Hovmöller
+Author-email: Anders Hovmöller <boxed@killingar.net>
+License: 
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: click, coverage, libcst, pytest, setproctitle, textual, toml
+Required-by: 
+---
+Name: pytest
+Version: 8.4.2
+Summary: pytest: simple powerful testing with Python
+Home-page: 
+Author: Holger Krekel, Bruno Oliveira, Ronny Pfannschmidt, Floris Bruynooghe, Brianna Laugher, Florian Bruhin, Others (See AUTHORS)
+Author-email: 
+License: MIT
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: exceptiongroup, iniconfig, packaging, pluggy, pygments, tomli
+Required-by: mutmut, pytest-cov
+---
+Name: pytest-cov
+Version: 5.0.0
+Summary: Pytest plugin for measuring coverage.
+Home-page: https://github.com/pytest-dev/pytest-cov
+Author: Marc Schlaich
+Author-email: marc.schlaich@gmail.com
+License: MIT
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: coverage, pytest
+Required-by: 
+---
+Name: coverage
+Version: 7.16.2
+Summary: Code coverage measurement for Python
+Home-page: https://github.com/coveragepy/coveragepy
+Author: Ned Batchelder and 263 others
+Author-email: ned@nedbatchelder.com
+License: Apache-2.0
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: 
+Required-by: mutmut, pytest-cov
+---
+Name: psycopg
+Version: 3.3.9
+Summary: PostgreSQL database adapter for Python
+Home-page: 
+Author: 
+Author-email: Daniele Varrazzo <daniele.varrazzo@gmail.com>
+License: 
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: typing-extensions
+Required-by: 
+---
+Name: fastapi
+Version: 0.162.5
+Summary: FastAPI framework, high performance, easy to learn, fast to code, ready for production
+Home-page: 
+Author: 
+Author-email: Sebastián Ramírez <tiangolo@gmail.com>
+License: 
+Location: /root/venvs/booking/lib/python3.10/site-packages
+Requires: annotated-doc, anyio, opentelemetry-api, pydantic, starlette, typing-extensions, typing-inspection
+Required-by: 
+
+$ docker ps --filter name=booking-db --format {{.Names}}  {{.Image}}  {{.Status}}
+booking-db  postgres:16  Up 1 second

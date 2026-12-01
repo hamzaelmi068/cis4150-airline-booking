@@ -1,0 +1,10 @@
+# mutmut: 682 mutants over the five rule and persistence modules
+$ mutmut run --max-children 1
+⠋ Generating mutants
+⠙ Generating mutants
+    done in 1681ms (5 files mutated, 0 ignored, 0 unmodified)
+    done
+Running mutation testing
+⠸ 682/682  🎉 589 🫥 0  ⏰ 9  🤔 0  🙁 84  🔇 0  🧙 0
+elapsed: 627 s
+legend: 🎉 killed  🫥 no tests  ⏰ timeout  🤔 suspicious  🙁 survived  🔇 skipped
