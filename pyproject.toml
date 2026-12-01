@@ -1,0 +1,12 @@
+# Mutation testing config. See docs/mutation-testing.md.
+# mutmut 3 does not run on native Windows: use WSL, Linux, or macOS.
+[tool.mutmut]
+source_paths = [
+    "app/services/booking_service.py",
+    "app/domain/rules.py",
+    "app/domain/validation.py",
+    "app/services/payment.py",
+    "app/repositories/postgres.py",
+]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["docs/", "app/"]

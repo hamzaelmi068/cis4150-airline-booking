@@ -1,0 +1,7 @@
+# Separate mutmut run for the error modules (the API error contract).
+# Kept apart from pyproject.toml so the main 682-mutant run stays comparable.
+# Use from a scratch copy of the repo:  cp tools/mutmut-errors.toml pyproject.toml && mutmut run --max-children 1
+[tool.mutmut]
+source_paths = ["app/domain/errors.py", "app/api/errors.py"]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["docs/", "app/"]

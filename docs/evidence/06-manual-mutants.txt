@@ -1,0 +1,118 @@
+# Hand-made Chapter 9 mutants (SDL, ABS, UOI, SVR, BOMB/FAIL, integration)
+
+$ python tools/manual_mutants.py --repeat 20
+baseline: 96 passed
+S1   killed   test_get_booking_reports_expiry
+S2   killed   test_http_booking_flow
+S3   killed   test_hold_confirm_and_block_second_reservation
+S4   killed   test_cancel_hold_and_confirmed_booking
+S5   killed   test_http_booking_flow
+S6   killed   test_passenger_name_accepts_80_and_rejects_81
+S7   killed   test_hold_minutes_boundary_and_default
+R1   killed   test_get_booking_reports_expiry
+R2   killed   test_http_booking_flow
+R3   killed   test_seat_on_another_flight_is_not_found
+R4   killed   test_expiry_does_not_release_a_seat_owned_by_another_booking
+A1   killed   test_negative_price_is_an_invalid_amount
+A2   killed   test_negative_price_is_an_invalid_amount
+A3   killed   test_http_booking_flow
+U1   killed   test_http_booking_flow
+U2   killed   test_http_booking_flow
+U3   killed   test_http_booking_flow
+V1   killed   test_http_booking_flow
+V2   killed   test_seat_lock_serialises_two_holds_on_one_seat (repeat 0/20)
+V3   killed   test_email_is_trimmed_before_it_is_validated
+V4   killed   test_duplicate_passenger_wins_over_unavailable_seat
+B1   killed   test_expiry_does_not_release_a_seat_owned_by_another_booking
+B2   killed   test_passenger_validation
+B3   killed   test_get_flight_returns_the_seeded_flight
+B4   killed   test_passenger_name_accepts_80_and_rejects_81
+B5   killed   test_non_positive_amount_is_a_payment_failure
+K1   killed   test_passenger_name_accepts_80_and_rejects_81
+K2   killed   test_passenger_name_accepts_80_and_rejects_81
+K3   killed   test_http_booking_flow
+K4   killed   test_email_domain_needs_a_dot
+I1   killed   test_seat_lock_serialises_two_holds_on_one_seat (repeat 0/20)
+I2   killed   test_only_one_concurrent_confirm_wins (repeat 0/20)
+I3   survived  (repeat 0/20)
+I4   killed   test_http_booking_flow
+I5   killed   test_http_booking_flow
+I6   killed   test_get_booking_reports_expiry
+I7   killed   test_cancel_expired_or_failed_booking_is_rejected
+I8   killed   test_expired_hold_is_not_charged
+I9   killed   test_S5_S1_expired_hold_then_another_passenger_holds
+I10  killed   test_list_seats_releases_an_elapsed_hold
+I11  killed   test_duplicate_passenger_wins_over_unavailable_seat
+I12  killed   test_duplicate_passenger_wins_over_unavailable_seat
+I13  killed   test_error_details_name_the_flight_seat_and_booking
+I14  killed   test_error_details_name_the_flight_seat_and_booking
+I15  killed   test_duplicate_passenger_wins_over_unavailable_seat
+I16  killed   test_hold_confirm_and_block_second_reservation
+I17  survived  (repeat 0/20)
+I18  killed   test_http_booking_flow
+I19  killed   test_http_booking_flow
+I20  killed   test_http_booking_flow
+I21  killed   test_get_booking_reports_expiry
+I22  killed   test_http_booking_flow
+I23  killed   test_hold_confirm_and_block_second_reservation
+I24  killed   test_health_flights_and_seat_filter
+I25  killed   test_http_booking_flow
+| ID | Operator | Seam | Where | Change | Result | Killed by |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | SDL | unit | `app/services/booking_service.py` | _expire_elapsed: drop the seat release | killed | `test_get_booking_reports_expiry` |
+| S2 | SDL | unit | `app/services/booking_service.py` | confirm_booking: drop saving payment_failed | killed | `test_http_booking_flow` |
+| S3 | SDL | unit | `app/services/booking_service.py` | confirm_booking: drop marking the seat booked | killed | `test_hold_confirm_and_block_second_reservation` |
+| S4 | SDL | unit | `app/services/booking_service.py` | cancel_booking: drop saving the cancellation | killed | `test_cancel_hold_and_confirmed_booking` |
+| S5 | SDL | unit | `app/services/booking_service.py` | hold_seat: drop saving the new hold | killed | `test_http_booking_flow` |
+| S6 | SDL | unit | `app/domain/validation.py` | normalize_name: drop the length check | killed | `test_passenger_name_accepts_80_and_rejects_81` |
+| S7 | SDL | unit | `app/services/booking_service.py` | __init__: drop the hold_minutes guard | killed | `test_hold_minutes_boundary_and_default` |
+| R1 | ROR (trueOp) | unit | `app/domain/rules.py` | is_active_reservation: expiry comparison always true | killed | `test_get_booking_reports_expiry` |
+| R2 | ROR (falseOp) | unit | `app/domain/rules.py` | is_active_reservation: expiry comparison always false | killed | `test_http_booking_flow` |
+| R3 | ROR (falseOp) | unit | `app/services/booking_service.py` | hold_seat: never reject a seat from another flight | killed | `test_seat_on_another_flight_is_not_found` |
+| R4 | ROR (falseOp) | unit | `app/services/booking_service.py` | _release_seat: release even a seat another booking owns | killed | `test_expiry_does_not_release_a_seat_owned_by_another_booking` |
+| A1 | ABS | unit | `app/services/payment.py` | charge: negative amounts pass the amount check | killed | `test_negative_price_is_an_invalid_amount` |
+| A2 | ABS | unit | `app/services/booking_service.py` | confirm_booking: charge abs(price) | killed | `test_negative_price_is_an_invalid_amount` |
+| A3 | ABS | unit | `app/services/booking_service.py` | confirm_booking: charge -abs(price) | killed | `test_http_booking_flow` |
+| U1 | UOI | unit | `app/services/payment.py` | charge: invert the decline test | killed | `test_http_booking_flow` |
+| U2 | UOI | unit | `app/domain/rules.py` | is_active_reservation: invert the confirmed test | killed | `test_http_booking_flow` |
+| U3 | UOI | unit | `app/services/booking_service.py` | hold_seat: negate the hold duration | killed | `test_http_booking_flow` |
+| V1 | SVR | unit | `app/domain/rules.py` | is_active_reservation: now -> expires_at | killed | `test_http_booking_flow` |
+| V2 | SVR | unit | `app/services/booking_service.py` | hold_seat: lock the wrong row (seat_id -> flight_id) | killed; races 0/20 | `test_seat_lock_serialises_two_holds_on_one_seat` |
+| V3 | SVR | unit | `app/domain/validation.py` | normalize_email: validate the raw input (cleaned -> email) | killed | `test_email_is_trimmed_before_it_is_validated` |
+| V4 | SVR | unit | `app/services/booking_service.py` | duplicate check: expires_at -> created_at | killed | `test_duplicate_passenger_wins_over_unavailable_seat` |
+| B1 | BOMB | unit | `app/services/booking_service.py` | _release_seat: early return replaced by a crash | killed | `test_expiry_does_not_release_a_seat_owned_by_another_booking` |
+| B2 | FAIL | unit | `app/services/booking_service.py` | hold_seat: blank-id error replaced by a crash | killed | `test_passenger_validation` |
+| B3 | BOMB | unit | `app/services/booking_service.py` | get_flight: success return replaced by a crash | killed | `test_get_flight_returns_the_seeded_flight` |
+| B4 | FAIL | unit | `app/domain/validation.py` | normalize_name: length error replaced by a crash | killed | `test_passenger_name_accepts_80_and_rejects_81` |
+| B5 | BOMB | unit | `app/services/payment.py` | charge: invalid-amount return replaced by a crash | killed | `test_non_positive_amount_is_a_payment_failure` |
+| K1 | constant | unit | `app/domain/validation.py` | ISP boundary 80 -> 81 | killed | `test_passenger_name_accepts_80_and_rejects_81` |
+| K2 | constant | unit | `app/domain/validation.py` | ISP boundary 80 -> 79 | killed | `test_passenger_name_accepts_80_and_rejects_81` |
+| K3 | constant | unit | `app/services/payment.py` | DECLINE_TOKENS: drop insufficient_funds | killed | `test_http_booking_flow` |
+| K4 | constant | unit | `app/domain/validation.py` | EMAIL_RE: no dot required in the domain | killed | `test_email_domain_needs_a_dot` |
+| I1 | IMCD | integration | `app/services/booking_service.py` | hold_seat -> store.lock_seat deleted (only guard on one seat) | killed; races 0/20 | `test_seat_lock_serialises_two_holds_on_one_seat` |
+| I2 | IMCD | integration | `app/services/booking_service.py` | confirm_booking -> store.lock_seat deleted | killed; races 0/20 | `test_only_one_concurrent_confirm_wins` |
+| I3 | IMCD | integration | `app/services/booking_service.py` | _release_seat -> store.lock_seat deleted | survived; races 0/20 | - |
+| I4 | IMCD | integration | `app/services/booking_service.py` | confirm_booking (declined) -> _release_seat deleted | killed | `test_http_booking_flow` |
+| I5 | IMCD | integration | `app/services/booking_service.py` | cancel_booking -> _release_seat deleted | killed | `test_http_booking_flow` |
+| I6 | IMCD | integration | `app/services/booking_service.py` | get_booking -> _expire_elapsed deleted | killed | `test_get_booking_reports_expiry` |
+| I7 | IMCD | integration | `app/services/booking_service.py` | cancel_booking -> _expire_elapsed deleted | killed | `test_cancel_expired_or_failed_booking_is_rejected` |
+| I8 | IMCD | integration | `app/services/booking_service.py` | confirm_booking -> _expire_elapsed deleted | killed | `test_expired_hold_is_not_charged` |
+| I9 | IMCD | integration | `app/services/booking_service.py` | hold_seat -> _expire_elapsed deleted | killed | `test_S5_S1_expired_hold_then_another_passenger_holds` |
+| I10 | IMCD | integration | `app/services/booking_service.py` | list_seats -> _expire_elapsed deleted | killed | `test_list_seats_releases_an_elapsed_hold` |
+| I11 | IMCD | integration | `app/services/booking_service.py` | hold_seat -> duplicate check call replaced by its default (False) | killed | `test_duplicate_passenger_wins_over_unavailable_seat` |
+| I12 | IPEX | integration | `app/services/booking_service.py` | store query: flight_id <-> email | killed | `test_duplicate_passenger_wins_over_unavailable_seat` |
+| I13 | IPEX | integration | `app/services/booking_service.py` | error constructor: email <-> flight_id | killed | `test_error_details_name_the_flight_seat_and_booking` |
+| I14 | IPEX | integration | `app/services/booking_service.py` | error constructor: seat_id <-> flight_id | killed | `test_error_details_name_the_flight_seat_and_booking` |
+| I15 | IPEX | integration | `app/services/booking_service.py` | rule call: expires_at <-> now | killed | `test_duplicate_passenger_wins_over_unavailable_seat` |
+| I16 | IPVR | integration | `app/services/booking_service.py` | gateway.charge: booking_id -> seat_id | killed | `test_hold_confirm_and_block_second_reservation` |
+| I17 | IPVR | integration | `app/services/booking_service.py` | _release_seat -> lock_seat(booking.id): locks nothing | survived; races 0/20 | - |
+| I18 | IPVR | integration | `app/services/booking_service.py` | validation call: email -> name | killed | `test_http_booking_flow` |
+| I19 | IUOI | integration | `app/services/booking_service.py` | gateway.charge: negate the amount | killed | `test_http_booking_flow` |
+| I20 | IUOI | integration | `app/services/booking_service.py` | duplicate check: negate the call result | killed | `test_http_booking_flow` |
+| I21 | IREM | integration | `app/services/booking_service.py` | _expire_elapsed returns count + 1 | killed | `test_get_booking_reports_expiry` |
+| I22 | IREM | integration | `app/domain/validation.py` | normalize_email returns the uncleaned input | killed | `test_http_booking_flow` |
+| I23 | IREM | integration | `app/domain/validation.py` | normalize_name returns the uncleaned input | killed | `test_hold_confirm_and_block_second_reservation` |
+| I24 | IREM | integration | `app/api/errors.py` | error handler: every error becomes HTTP 400 | killed | `test_health_flights_and_seat_filter` |
+| I25 | IMCD | integration | `app/api/errors.py` | error handler: booking_id dropped from the body | killed | `test_http_booking_flow` |
+
+53 of 55 killed on the full-suite run. app/ unchanged.

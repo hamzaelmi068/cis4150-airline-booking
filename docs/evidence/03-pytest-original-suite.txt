@@ -1,0 +1,41 @@
+# Original 76-test suite (mutation-driven tests left out)
+
+$ python -m pytest -q -p no:cacheprovider --ignore=tests/test_mutation_survivors.py --cov=app --cov-branch --cov-report=term
+........................................................................ [ 94%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+../../../../../../../../root/venvs/booking/lib/python3.10/site-packages/fastapi/testclient.py:1
+  /root/venvs/booking/lib/python3.10/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.10.12-final-0 ----------
+Name                              Stmts   Miss Branch BrPart  Cover
+-------------------------------------------------------------------
+app/__init__.py                       0      0      0      0   100%
+app/api/__init__.py                   0      0      0      0   100%
+app/api/bookings.py                  19      0      0      0   100%
+app/api/deps.py                       4      0      0      0   100%
+app/api/errors.py                     8      0      2      0   100%
+app/api/flights.py                   16      0      0      0   100%
+app/api/router.py                    15      0      0      0   100%
+app/domain/__init__.py                0      0      0      0   100%
+app/domain/clock.py                  16      2      2      1    83%
+app/domain/enums.py                  11      0      0      0   100%
+app/domain/errors.py                 39      0      2      0   100%
+app/domain/models.py                 35      0      0      0   100%
+app/domain/rules.py                   8      0      4      0   100%
+app/domain/validation.py             15      0      6      0   100%
+app/main.py                          20      1      0      0    95%
+app/repositories/__init__.py          3      0      0      0   100%
+app/repositories/base.py             15      0      0      0   100%
+app/repositories/postgres.py        181      6     36     10    93%
+app/schemas.py                       66      2      4      2    94%
+app/seed.py                          17      0      6      0   100%
+app/services/__init__.py              0      0      0      0   100%
+app/services/booking_service.py     145      2     48      2    98%
+app/services/payment.py              18      0      4      0   100%
+-------------------------------------------------------------------
+TOTAL                               651     13    114     15    96%
+

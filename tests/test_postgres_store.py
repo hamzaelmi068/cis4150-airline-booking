@@ -69,8 +69,12 @@ def test_postgres_unique_index_becomes_duplicate_reservation(store) -> None:
         expires_at=START.replace(minute=15),
     )
     store.save_booking(first)
-    with pytest.raises(DuplicateReservation):
+    with pytest.raises(DuplicateReservation) as caught:
         store.save_booking(second)
+    # Same detail text the service's own check would give (killed 2 mutants).
+    assert caught.value.message == (
+        "Passenger 'ada@example.com' already has an active reservation on flight 'flt-100'."
+    )
     # The first booking stays; the rejected one was never written.
     assert store.get_booking("bk-1") is not None
     assert store.get_booking("bk-2") is None
